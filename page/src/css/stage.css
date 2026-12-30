@@ -1,0 +1,33 @@
+/* rules of js/stage.js; owned by that module */
+#stage .st-gl, #stage .st-ink { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#stage .st-gl { touch-action: none; }
+#stage .st-ink { pointer-events: none; z-index: 1; }
+/* the texts keep the stars, the ring and the Moon out from behind them */
+.st-hud, .st-key, .st-scale { padding: 2px 5px; margin: -2px -5px; border-radius: 4px; background: rgba(4, 6, 12, .58); }
+.st-hud { max-width: 60%; line-height: 1.5; }
+.st-title { color: var(--text); font-size: 12px; }
+.st-note { color: var(--text2); font-size: 11px; pointer-events: auto; width: max-content; }
+.st-tools { display: flex; gap: 6px; align-items: flex-start; }
+.st-tools .seg button { height: 18px; padding: 0 8px; font-size: 11px; }
+.st-tools .btn.sm-btn { height: 24px; }
+.st-menu { position: absolute; right: 0; top: 30px; display: grid; gap: 1px; padding: 6px; border: 1px solid #35404c; border-radius: 7px; background: rgba(23, 28, 34, .97); z-index: 5; }
+.st-menu label { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 6px; border-radius: 4px; font-size: 11.5px; color: var(--text2); white-space: nowrap; cursor: pointer; }
+.st-menu label:hover { background: var(--raised); color: var(--text); }
+.st-menu label:has(input:checked) { color: var(--text); }
+.st-menu label:has(input:disabled) { opacity: .45; cursor: default; }
+.st-menu input { appearance: none; flex: none; width: 11px; height: 11px; margin: 0; border: 1px solid var(--text3); border-radius: 2px; cursor: inherit; }
+.st-menu input:checked { background: var(--text); border-color: var(--text); }
+.st-key { display: flex; gap: 14px; color: var(--text2); font-size: 10.5px; white-space: nowrap; }
+.st-key span { display: inline-flex; align-items: center; gap: 6px; }
+.st-key i { width: 16px; border-radius: 1px; }
+.st-scale { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; color: var(--text2); font-size: 10.5px; line-height: 1.3; pointer-events: auto; }
+.st-size { color: var(--text3); font-size: 10px; }
+.st-scale i { display: block; height: 5px; border: 1px solid var(--text2); border-top: 0; }
+.st-tip { position: absolute; left: 0; top: 0; z-index: 6; display: grid; gap: 1px; padding: 6px 9px; border: 1px solid #35404c; border-radius: 6px; background: rgba(23, 28, 34, .96); font-size: 11px; color: #c5ccd3; white-space: nowrap; pointer-events: none; }
+.st-tip b { color: var(--text); } .st-tip em { font-style: normal; color: var(--text3); }
+.st-small .st-key { display: none; }
+.st-small .st-hud { font-size: 10.5px; } .st-small .st-title { font-size: 11px; } .st-small .st-note { font-size: 10px; }
+/* phones: only the dates, beside the view buttons or, where these need the width, in the corner of the scale bar, which is left out.  The card names the orbit source. */
+.st-tiny .st-hud { max-width: none; line-height: 1.5; } .st-tiny .st-note { position: absolute; display: none; } .st-tiny .st-scale { display: none; }
+.st-tiny.st-low .st-hud { left: auto; top: auto; right: 10px; bottom: 5px; }
+.st-tiny .st-menu label { padding-block: 2px; }

@@ -1,0 +1,28 @@
+/* rules of js/attview.js; owned by that module */
+.att { container: att / inline-size; }
+.att canvas.gl { touch-action: none; cursor: grab; }
+.att canvas.gl.drag { cursor: grabbing; }
+.att canvas.lab { pointer-events: none; }
+.att-bar { left: 8px; right: 8px; top: 8px; display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.att-gap { flex: 1; }
+.att-bar .seg button { padding: 0 7px; }
+.att-bar .chk { padding: 0 7px; gap: 5px; }
+.att-n { display: none; }
+.att-cap { left: 0; right: 0; bottom: 0; padding: 12px 10px 8px; background: linear-gradient(to top, rgba(4, 6, 12, .85), rgba(4, 6, 12, .6) 65%, transparent); display: flex; flex-direction: column; align-items: flex-start; gap: 1px; font-size: 11.5px; line-height: 16px; text-shadow: 0 0 3px #04060c, 0 0 5px #04060c; }
+.att-l1 { color: var(--text); }
+.att-l1 i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 2px; vertical-align: -.5px; }
+.att-l1 b { margin-right: 3px; }
+.att-l2 { font-size: 11px; }
+.att-read { left: 8px; top: 40px; padding: 4px 3px; display: flex; flex-direction: column; align-items: flex-start; text-shadow: 0 0 3px #04060c, 0 0 5px #04060c; }
+.att-big { font-size: 17px; line-height: 23px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.att-sub { font-size: 11px; line-height: 16px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.att-reset { position: absolute; z-index: 3; right: 8px; top: 40px; }
+@container att (max-width: 545px) { .att-w { display: none; } .att-n { display: inline; } .att-bar .seg button { padding: 0 7px; } }
+@container att (max-width: 450px) { .att-bar { gap: 4px; } .att-bar .seg button { padding: 0 5px; } .att-bar .chk { padding: 0 5px; } }
+@container att (max-width: 400px) { .att-bar .chk:last-child { display: none; } }
+@container att (max-width: 350px) { .att-bar { font-size: 10.5px; gap: 4px; } .att-bar .seg button { padding: 0 4px; } .att-bar .chk { padding: 0 4px; gap: 4px; } .att-cap { font-size: 10.5px; line-height: 14px; } .att-l2 { font-size: 10px; } }
+.att-short .att-cap { right: auto; width: 202px; text-wrap: balance; background: none; } .att-short .att-read { top: 38px; } .att-short .att-big { font-size: 13px; line-height: 17px; } .att-short .att-sub ~ .att-sub { display: none; } .att-short .att-reset { top: auto; bottom: 8px; }
+.att-short .att-bar .chk { display: none; }
+@container att (min-width: 560px) { .att-short .att-cap { width: 280px; } .att-short .att-bar .chk { display: inline-flex; } }
+@media (max-width: 860px) { .att-bar .seg button { height: 22px; } }
+.att-read:empty { display: none; }

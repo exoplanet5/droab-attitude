@@ -1,0 +1,13 @@
+# Allow-list: everything stays local unless it is named here.
+# The journal PDF, its figures and text, the CAS photographs, work files, analysis scripts and data are not published.
+/*
+!/.gitignore
+!/.github/
+!/.nojekyll
+!/LICENSE
+!/index.html
+!/page/
+# The tests need the local data folder
+/page/check.mjs
+/page/checks/
+.DS_Store

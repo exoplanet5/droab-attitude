@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-sat="A">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101418">
+<title>DRO-A / DRO-B attitude history</title>
+<meta name="description" content="How two spacecraft with broken, fixed solar arrays hold their attitude in distant lunar orbits: reconstruction of the published planning method, August 2024 to January 2026.">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<header id="bar">
+  <h1><span class="lg">DRO-A / DRO-B attitude history</span><span class="sm">DRO-A/B attitude</span></h1>
+  <div id="c-sat"></div>
+  <div id="c-frame"></div>
+  <div id="c-window"></div>
+  <span class="grow"></span>
+  <button id="btn-about" class="btn" type="button" title="What this page shows, open questions, keys, sources (key ?)">About</button>
+</header>
+<p id="lead"><span class="lg">The solar wings are bent and cannot turn. The spacecraft holds one attitude for days, then turns its whole body to keep the cells on the Sun and an antenna on the Earth.</span><span class="sm">Bent solar wings that cannot turn: hold one attitude for days, then turn the whole body.</span><span class="grow"></span><span id="lead-note" data-kind="paper" title="Where the things in view come from. More under About.">paper plan, not telemetry</span></p>
+<main id="main">
+  <section id="upper" aria-label="Orbit, attitude and state">
+    <div id="stage" class="pane" role="region" aria-label="Orbit"></div>
+    <div id="att" class="pane" role="region" aria-label="Attitude"></div>
+    <aside id="card" class="pane" aria-label="State"></aside>
+  </section>
+  <div id="divider" role="separator" aria-orientation="horizontal" aria-label="Resize the two halves" tabindex="0" title="Drag to resize, double-click to reset"></div>
+  <section id="lower" aria-label="History and analysis">
+    <div id="dock">
+      <div id="tabs" role="tablist" aria-label="Views"></div>
+      <div id="tools"><div id="tools-history" class="tools"></div><div id="tools-panels" class="tools" hidden></div><div id="tools-strategy" class="tools" hidden></div><div id="tools-slew" class="tools" hidden></div></div>
+      <div id="transport" role="group" aria-label="Time">
+        <button id="tr-prev" class="btn ic" type="button" title="Previous switch (key [)" aria-label="Previous switch"><svg viewBox="0 0 16 16"><path d="M3 3v10M13 3 6 8l7 5z"/></svg></button>
+        <button id="tr-dayb" class="btn step" type="button" title="One day back (Shift + left arrow)">−1 d</button>
+        <button id="tr-hourb" class="btn step hour" type="button" title="One hour back (left arrow)">−1 h</button>
+        <button id="tr-play" class="btn ic" type="button" title="Play (space)" aria-label="Play"><svg class="i-play" viewBox="0 0 16 16"><path d="M4 2.5 13 8l-9 5.5z"/></svg><svg class="i-pause" viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg></button>
+        <button id="tr-hourf" class="btn step hour" type="button" title="One hour on (right arrow)">+1 h</button>
+        <button id="tr-dayf" class="btn step" type="button" title="One day on (Shift + right arrow)">+1 d</button>
+        <button id="tr-next" class="btn ic" type="button" title="Next switch (key ])" aria-label="Next switch"><svg viewBox="0 0 16 16"><path d="M13 3v10M3 3l7 5-7 5z"/></svg></button>
+        <select id="tr-speed" title="Playback speed" aria-label="Playback speed"></select>
+        <label id="tr-time"><input id="tr-utc" type="text" inputmode="text" spellcheck="false" autocomplete="off" aria-label="UTC time" title="Type a UTC time, then Enter"><span>UTC</span></label>
+      </div>
+    </div>
+    <div id="tab-history" class="tab" role="tabpanel" aria-labelledby="tb-history"></div>
+    <div id="tab-panels" class="tab" role="tabpanel" aria-labelledby="tb-panels" hidden></div>
+    <div id="tab-strategy" class="tab" role="tabpanel" aria-labelledby="tb-strategy" hidden></div>
+    <div id="tab-slew" class="tab" role="tabpanel" aria-labelledby="tb-slew" hidden></div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="about" aria-labelledby="about-title">
+  <div class="about">
+    <header><h2 id="about-title">About this page</h2><button id="about-close" class="btn" type="button">Close</button></header>
+    <p class="lead">DRO-A and DRO-B were launched on 13 March 2024. The upper stage failed and the solar arrays of both spacecraft were bent and lost their drives. The panels cannot be steered. Each spacecraft now holds one attitude for about a week and then turns its whole body, so that the panels see the Sun and one of the two antennas sees the Earth. This page shows these attitudes from 28 August 2024 to 31 January 2026.</p>
+
+    <h3>What is measured and what is not</h3>
+    <dl class="kinds">
+      <dt class="k-flight">flight data</dt><dd>The panel states: the direction of the equivalent panel normal n, its largest current η, the dates and the length of the turns (Tables B.9 and B.10). They also set the power-angle limit φ max. The power during one turn of each spacecraft (Fig C.27, Table C.11) is the only telemetry on this page.</dd>
+      <dt class="k-paper">paper plan</dt><dd>One phase cycle for each spacecraft, planned offline by the authors: DRO-A from 30 January to 28 February 2025, DRO-B from 20 July to 9 August 2025. We solved both again with the same method. The margins of the final plans agree with the printed ones to 0.01°.</dd>
+      <dt class="k-ours">our reconstruction</dt><dd>Everything else. For all other weeks we ran the same method on the tracked orbit with the panel state of the day. It shows what the method gives, not what was flown. No attitude on this page was measured in flight, and we know of no published flight attitudes. The project team states that a related planner was flown on DRO-A.</dd>
+    </dl>
+
+    <h3>Open questions</h3>
+    <ul>
+      <li><b>Epoch of DRO-A.</b> The state vector printed for DRO-A does not fit its printed date, 30 January 2025 14:00 UTC. Dated 18 January 2025 00:00 UTC it gives the curve of Fig 16, so we use that date. It then matches the object catalogued as DRO-B, about 20,000 km from DRO-A. We do not know why.</li>
+      <li><b>Orbit of DRO-B.</b> The vector printed for DRO-B gives the curve of Fig 19, but it lies about 810,000 km from the tracked DRO-B on that day. This is not resolved. The page uses the paper’s orbit inside the paper cycle and the tracked orbit outside it, so the orbit jumps at both ends.</li>
+      <li><b>Panel state of DRO-B.</b> The paper planned this cycle with 9.89 A. The flight table gives 8.14 A and then 8.31 A for the same days, against a need of 8 A. With the flight states the same attitudes would fall short in 425 of 473 hours.</li>
+      <li><b>Payload interval of DRO-A.</b> Table 8 prints it as day 25.19 to 28.19. Fig 22 shows day 25.09 to 28.09. We use the figure.</li>
+      <li><b>Names of the axes.</b> The paper uses two conventions that differ by half a turn about Z. This page follows Fig 15, which agrees with the tabulated normals.</li>
+      <li><b>Pose of the wings.</b> Flight data give only n and η. The wing poses are the smallest motion from Fig 15 that gives these two values. The splay and bend angles are therefore a model, not a measurement.</li>
+      <li><b>Dates of the panel states.</b> They are the days on which a state was identified. The state may have changed earlier, and other changes may lie in between.</li>
+      <li><b>Test case 2.</b> The paper labels it φ max 3°, but the limit drawn in Fig 26 is 3.5°. With 3.5° we find five dwells, as drawn. With 3° we need six.</li>
+      <li><b>Eclipses.</b> Neither the paper nor this plan includes them. The five on these orbits are marked in the current lane.</li>
+    </ul>
+
+    <h3>What the pictures show</h3>
+    <ul>
+      <li>The orbit is to scale. The spacecraft, the Earth and the Moon are drawn larger than they are. The ring is solid where the clock has been and dashed where it has not. The models stand at the middle of each dwell, in the attitude of that dwell.</li>
+      <li>In the attitude view the Earth and the Moon stand in their true directions, drawn larger than they are: usually about four times, and never below a size that can be read. In the views from the Sun and from the Earth the camera is far away, so that body stands behind it. The dashed outline is a straight wing, for comparison.</li>
+      <li>The faint line in the Earth–Moon frame is the same orbit before and after the cycle. For the paper cycle of DRO-B it is our own continuation of the paper’s state vector.</li>
+    </ul>
+
+    <h3>Words and symbols</h3>
+    <dl class="terms">
+      <dt>dwell</dt><dd>A time in which the attitude stays fixed to the stars, σ₀ to σ₃. A dash, as in σ₂′, marks a new plan that goes on with the dwell of the same number. Green is the payload mode γₚ (payload function mode in the paper), in which one axis follows the Earth or the Moon.</dd>
+      <dt>switch</dt><dd>The change from one dwell to the next.</dd>
+      <dt>slew</dt><dd>The turn itself. The flight table lists 240 to 1320 s. The page shows it in less than a second.</dd>
+      <dt>φ</dt><dd>Angle between n and the Sun. The current is η cos φ. Its limit φ max is reached when the current falls to the need: 13 A on DRO-A, 8 A on DRO-B. The scale of its lane is stretched at small angles.</dd>
+      <dt>θ</dt><dd>Angle between the antenna in use (+Z or −Z) and the Earth. The limit is 72°.</dd>
+      <dt>α</dt><dd>Angle between the Sun and the Earth, seen from the spacecraft.</dd>
+      <dt>n, η</dt><dd>The two bent wings count as one flat panel. n is the direction it faces, η is its current when it faces the Sun. Both are flight data.</dd>
+      <dt>α̂</dt><dd>Angle between n and the +Z antenna. It is fixed by the bent wings.</dd>
+      <dt>splay, bend</dt><dd>Splay is the angle between the cell sides of the two wings. Bend is the angle of one wing from straight. Both are model values.</dd>
+      <dt>SGO, SQP</dt><dd>The two planners of the paper. SGO finds a first plan of four dwells from the geometry. SQP then moves attitudes and switch times together to widen the margins.</dd>
+      <dt>F-SGO, F-G</dt><dd>Regions in the map of panel states. Inside F-SGO four dwells always work. Outside F-G no attitude plan works.</dd>
+      <dt>spare</dt><dd>Spare now is the present current minus the need. Spare at best is η minus the need, with the cells exactly on the Sun.</dd>
+      <dt>low margin</dt><dd>Critical ▲: η is less than 2 % above the need, or less than 5° is left to a limit. Tight △: less than 6 % or 10°. Power has one status, the worse of the two.</dd>
+    </dl>
+
+    <h3>Keys</h3>
+    <p class="keys"><span><kbd>Space</kbd> play</span> <span><kbd>←</kbd> <kbd>→</kbd> one hour, with <kbd>Shift</kbd> one day</span> <span><kbd>[</kbd> <kbd>]</kbd> previous, next switch</span> <span><kbd>,</kbd> <kbd>.</kbd> previous, next panel state</span> <span><kbd>L</kbd> lowest margin</span> <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> frame</span> <span><kbd>A</kbd> <kbd>B</kbd> spacecraft</span> <span><kbd>V</kbd> next attitude view</span> <span><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> zoom the history, reset</span> <span><kbd>?</kbd> this page</span></p>
+
+    <h3>Sources</h3>
+    <ul class="src">
+      <li>Method, panel states, slew power: Wang et al. 2027, Advances in Space Research 79, 2384, <a href="https://doi.org/10.1016/j.asr.2026.10.080" target="_blank" rel="noopener">doi 10.1016/j.asr.2026.10.080</a>.</li>
+      <li>Planner flown on DRO-A: S. Wang et al. 2026, Aerospace Science and Technology 171, 111623, <a href="https://doi.org/10.1016/j.ast.2026.111623" target="_blank" rel="noopener">doi 10.1016/j.ast.2026.111623</a>.</li>
+      <li>Launch failure and rescue: <a href="http://english.csu.cas.cn/news/eve/202505/t20250509_1042892.html" target="_blank" rel="noopener">CSU, Chinese Academy of Sciences, 2025</a>; state of the arrays: <a href="https://www.cas.cn/cm/202504/t20250416_5064286.shtml" target="_blank" rel="noopener">China News Service, 2025</a>.</li>
+      <li>Tracked orbits: daily solutions by <a href="https://github.com/Bill-Gray/tles" target="_blank" rel="noopener">Bill Gray, Project Pluto</a>, for 2024-048A (DRO-A) and 2024-048D (DRO-B), with our own refit of DRO-B from May to September 2025, made from these and from element sets of <a href="https://www.space-track.org" target="_blank" rel="noopener">Space-Track.org</a> (US Space Force). The element sets are not included. After 9 December 2025 DRO-B has no tracking and its orbit is extrapolated.</li>
+      <li>Shape of the spacecraft: Fig 15 of the paper and the photographs taken after the separation. Size: about 1.0 × 1.0 × 1.2 m, derived from a drawing in <a href="https://arxiv.org/abs/2401.07513" target="_blank" rel="noopener">arXiv:2401.07513</a>. No official size is published.</li>
+      <li>Moon and Sun: JPL DE440s. Earth: NASA Blue Marble and night lights. Moon map: LROC WAC mosaic. Stars: ESA Hipparcos, lines from d3-celestial. Drawing: three.js r170.</li>
+    </ul>
+    <p class="credit">Illustration: Mickey · data built {{BUILT}}</p>
+  </div>
+</dialog>
+
+<div hidden>
+  <img id="img-earth" alt="" src="{{EARTH}}"><img id="img-night" alt="" src="{{NIGHT}}"><img id="img-moon" alt="" src="{{MOON}}">
+</div>
+<script type="application/json" id="d-bundle">{{BUNDLE}}</script>
+<script type="application/json" id="d-hip">{{HIP}}</script>
+<script type="application/json" id="d-ref">{{REF}}</script>
+<script>
+{{APP}}
+</script>
+</body>
+</html>
