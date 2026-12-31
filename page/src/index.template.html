@@ -13,19 +13,20 @@
 </head>
 <body>
 <header id="bar">
-  <h1><span class="lg">DRO-A / DRO-B attitude history</span><span class="sm">DRO-A/B attitude</span></h1>
+  <h1><span class="lg">DRO-A/B attitude history</span><span class="sm">DRO-A/B attitude</span></h1>
   <div id="c-sat"></div>
   <div id="c-frame"></div>
   <div id="c-window"></div>
   <span class="grow"></span>
+  <span id="src-note" data-kind="paper" title="Where the things in view come from. More under About."><span class="a"></span><span class="b"></span></span>
+  <button id="btn-card" class="btn" type="button" aria-pressed="true" aria-controls="card" title="Show or hide the data panel (key D)" aria-label="Data panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3h13v10h-13zM10 3v10"/></svg><span class="t">Data</span></button>
   <button id="btn-about" class="btn" type="button" title="What this page shows, open questions, keys, sources (key ?)">About</button>
 </header>
-<p id="lead"><span class="lg">The solar wings are bent and cannot turn. The spacecraft holds one attitude for days, then turns its whole body to keep the cells on the Sun and an antenna on the Earth.</span><span class="sm">Bent solar wings that cannot turn: hold one attitude for days, then turn the whole body.</span><span class="grow"></span><span id="lead-note" data-kind="paper" title="Where the things in view come from. More under About.">paper plan, not telemetry</span></p>
 <main id="main">
   <section id="upper" aria-label="Orbit, attitude and state">
     <div id="stage" class="pane" role="region" aria-label="Orbit"></div>
     <div id="att" class="pane" role="region" aria-label="Attitude"></div>
-    <aside id="card" class="pane" aria-label="State"></aside>
+    <aside id="card" class="pane" aria-label="Data panel"></aside>
   </section>
   <div id="divider" role="separator" aria-orientation="horizontal" aria-label="Resize the two halves" tabindex="0" title="Drag to resize, double-click to reset"></div>
   <section id="lower" aria-label="History and analysis">
@@ -102,7 +103,7 @@
     </dl>
 
     <h3>Keys</h3>
-    <p class="keys"><span><kbd>Space</kbd> play</span> <span><kbd>←</kbd> <kbd>→</kbd> one hour, with <kbd>Shift</kbd> one day</span> <span><kbd>[</kbd> <kbd>]</kbd> previous, next switch</span> <span><kbd>,</kbd> <kbd>.</kbd> previous, next panel state</span> <span><kbd>L</kbd> lowest margin</span> <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> frame</span> <span><kbd>A</kbd> <kbd>B</kbd> spacecraft</span> <span><kbd>V</kbd> next attitude view</span> <span><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> zoom the history, reset</span> <span><kbd>?</kbd> this page</span></p>
+    <p class="keys"><span><kbd>Space</kbd> play</span> <span><kbd>←</kbd> <kbd>→</kbd> one hour, with <kbd>Shift</kbd> one day</span> <span><kbd>[</kbd> <kbd>]</kbd> previous, next switch</span> <span><kbd>,</kbd> <kbd>.</kbd> previous, next panel state</span> <span><kbd>L</kbd> lowest margin</span> <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> frame</span> <span><kbd>A</kbd> <kbd>B</kbd> spacecraft</span> <span><kbd>V</kbd> next attitude view</span> <span><kbd>D</kbd> data panel on, off</span> <span><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> zoom the history, reset</span> <span><kbd>?</kbd> this page</span></p>
 
     <h3>Sources</h3>
     <ul class="src">

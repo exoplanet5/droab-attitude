@@ -14,7 +14,7 @@ Each module has one JS file, one CSS file and, if wanted, one check file:
 |---|---|---|---|---|
 | stage | `stage.js` (`OrbitStage`) | `css/stage.css` | `#stage` | in the pane |
 | attview | `attview.js` (`AttitudeStage`) | `css/attview.css` | `#att` | in the pane |
-| card | `card.js` (`StateCard`) | `css/card.css` | `#card` (270 px, scrolls) | |
+| card | `card.js` (`StateCard`) | `css/card.css` | `#card` (over the top right corner of `#att`, as tall as its content; width `--cw`; `data-card="off"` on the root hides it) | |
 | lanes | `lanes.js` (`HistoryLanes`) | `css/lanes.css` | `#tab-history` | `#tools-history` |
 | panels | `panels.js` (`PanelStates`, `Strategy`, `SlewPower`) | `css/panels.css` | `#tab-panels`, `#tab-strategy`, `#tab-slew` | `#tools-panels`, `#tools-strategy`, `#tools-slew` |
 

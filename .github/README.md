@@ -62,7 +62,7 @@ The **About** button on the page has the full list and explains every symbol.
 ## Using the page
 
 `index.html` is one file with no network requests. It needs WebGL 2 and also opens from a local copy. Space plays, the arrow keys step by one hour,
-`[` and `]` go to the previous and next attitude change, `L` goes to the lowest margin, `A` and `B` choose the spacecraft. The address keeps the view, for example
+`[` and `]` go to the previous and next attitude change, `L` goes to the lowest margin, `A` and `B` choose the spacecraft, `D` shows or hides the data panel. The address keeps the view, for example
 [DRO-A in August 2025](https://exoplanet5.github.io/droab-attitude/#sat=A&t=2025-08-15T00:00Z&w=low). It was tested in Chrome, with phone sizes emulated,
 and not in Safari or on a real phone.
 

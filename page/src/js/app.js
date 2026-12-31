@@ -17,7 +17,7 @@ const TURN_MS = 800;                                                            
 function start() {
   const D = loadBundle(json('d-bundle'), { earth: $('img-earth'), night: $('img-night'), moon: $('img-moon'), hip: json('d-hip'), ref: json('d-ref') });
   const bus = new Bus(), clock = new Clock(D.meta.t0, D.meta.t1, OPEN_AT.A);
-  const sel = { sat: 'A', frame: 'se', tab: 'history', window: [D.meta.t0, D.meta.t1], windowKey: 'paper', t: clock.t, st: null, F: null, other: null, playing: false, rate: clock.rate, show: null };
+  const sel = { sat: 'A', frame: 'se', tab: 'history', window: [D.meta.t0, D.meta.t1], windowKey: 'paper', t: clock.t, st: null, F: null, other: null, playing: false, rate: clock.rate, show: null, card: true };
   let dirty = true, hashTimer = 0, stratStep = 0, ownRate = false;      // stratStep: the open step of the strategy tab; ownRate: the reader chose a speed
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -49,8 +49,8 @@ function start() {
   }
   /** Where the things in view come from: follows the tab, and in the history the clock. */
   function note() {
-    const paper = !sel.st || sel.st.inPaperCycle, [k, s] = sel.tab === 'slew' ? ['flight', `${SOURCE.flight}: telemetry`] : sel.tab === 'panels' ? ['flight', `${SOURCE.flight}, wing pose is a model`] : sel.tab === 'strategy' ? ['paper', `${SOURCE.paper}, solved again`] : paper ? ['paper', `${SOURCE.paper}, not telemetry`] : ['ours', `${SOURCE.ours}, not telemetry`], e = $('lead-note');
-    if (e.textContent !== s) { e.textContent = s; e.dataset.kind = k; }
+    const paper = !sel.st || sel.st.inPaperCycle, [k, s] = sel.tab === 'slew' ? ['flight', `${SOURCE.flight}: telemetry`] : sel.tab === 'panels' ? ['flight', `${SOURCE.flight}, wing pose is a model`] : sel.tab === 'strategy' ? ['paper', `${SOURCE.paper}, solved again`] : paper ? ['paper', `${SOURCE.paper}, not telemetry`] : ['ours', `${SOURCE.ours}, not telemetry`], e = $('src-note'), i = s.search(/[:,]/) < 0 ? s.length : s.search(/[:,]/);
+    if (e.textContent !== s) { e.children[0].textContent = s.slice(0, i); e.children[1].textContent = s.slice(i); e.dataset.kind = k; }      // narrow title bars show the first part only
   }
   function step(d) { seek(Math.round((clock.t + d) / HOUR) * HOUR); }
   function jumpSwitch(dir) { const a = D.att.switches(sel.sat), n = dir > 0 ? a.find(w => w.t > clock.t + 1000) : a.findLast(w => w.t < clock.t - 1000); if (n) { seek(n.t); if (D.att.segIndex(sel.sat, n.t) < n.i) seek(n.t + 1000); /* a payload interval still holds its end */ toast(`${n.from} to ${n.to} · ${num(n.angle, 0)}° turn · ${fmtUTC(n.t)} UTC`); reveal(); } }
@@ -86,13 +86,17 @@ function start() {
 
   // phone on its side: the card has no column of its own, it follows the tabs in the part that scrolls
   const narrow = matchMedia('(max-width: 860px)'); let ready = false; const side = matchMedia('(max-width: 960px) and (max-height: 500px)'), dockCard = () => $(side.matches ? 'lower' : 'upper').append($('card')); side.addEventListener('change', dockCard); dockCard();
+  function setCard(on) { sel.card = !!on; if (sel.card) delete root.dataset.card; else root.dataset.card = 'off'; $('btn-card').setAttribute('aria-pressed', String(sel.card)); touch(); }
+  on('btn-card', () => setCard(!sel.card));
+  /** Tell the attitude stage how much of its corner the data panel covers. */
+  function cover() { const a = $('att').getBoundingClientRect(), c = $('card').getBoundingClientRect(), over = c.width > 0 && !narrow.matches && !side.matches; run(mods.find(m => m.name === 'attitude'), 'setCover', over ? Math.round(a.right - c.left) : 0, over ? Math.round(c.bottom - a.top) : 0); }
 
   // ---------------------------------------------------------------- about, keyboard
   const about = $('about'); on('btn-about', () => about.showModal()); on('about-close', () => about.close()); about.addEventListener('click', e => { if (e.target === about) about.close(); });
   addEventListener('change', e => { if (e.target.matches('input[type="checkbox"], select') && !e.target.matches(':focus-visible')) e.target.blur(); });      // after a mouse click the keys go to the page again
   addEventListener('keydown', e => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || about.open || (e.target.type === 'checkbox' ? e.key === ' ' : /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) return; const s = e.shiftKey;
-    const f = { ' ': () => clock.play(), ArrowLeft: () => step(s ? -DAY : -HOUR), ArrowRight: () => step(s ? DAY : HOUR), '[': () => jumpSwitch(-1), ']': () => jumpSwitch(1), ',': () => jumpPanel(-1), '.': () => jumpPanel(1), l: jumpLowest, L: jumpLowest, 1: () => setFrame('se'), 2: () => setFrame('eci'), 3: () => setFrame('em'), a: () => setSat('A'), b: () => setSat('B'), '?': () => about.showModal() }[e.key];
+    const f = { ' ': () => clock.play(), ArrowLeft: () => step(s ? -DAY : -HOUR), ArrowRight: () => step(s ? DAY : HOUR), '[': () => jumpSwitch(-1), ']': () => jumpSwitch(1), ',': () => jumpPanel(-1), '.': () => jumpPanel(1), l: jumpLowest, L: jumpLowest, 1: () => setFrame('se'), 2: () => setFrame('eci'), 3: () => setFrame('em'), a: () => setSat('A'), b: () => setSat('B'), d: () => setCard(!sel.card), '?': () => about.showModal() }[e.key];
     if (f) { e.preventDefault(); f(); }
   });
 
@@ -103,6 +107,8 @@ function start() {
   function run(m, fn, ...a) { if (!m.x || !m.x[fn]) return; try { return m.x[fn](...a); } catch (e) { fail(m, e); } }
   make('orbit', $('stage'), h => new OrbitStage(h, D, bus)); make('attitude', $('att'), h => new AttitudeStage(h, D, bus)); make('state', $('card'), h => new StateCard(h, D, bus));
   make('history', $('tab-history'), h => new HistoryLanes(h, D, bus), 'history'); make('panel states', $('tab-panels'), h => new PanelStates(h, D, bus), 'panels'); make('strategy', $('tab-strategy'), h => new Strategy(h, D, bus), 'strategy'); make('slew power', $('tab-slew'), h => new SlewPower(h, D, bus), 'slew');
+
+  const coverRO = new ResizeObserver(cover); coverRO.observe($('card')); coverRO.observe($('att'));
 
   // ---------------------------------------------------------------- displayed attitude: a turn takes TURN_MS of wall time in playback, none when scrubbing
   const show = { sat: null, seg: -1, q: null, turn: null, wing: 0, wingFrom: 0, blend: null };
@@ -129,16 +135,16 @@ function start() {
     for (const m of mods) if (m.active) run(m, 'frame', now, prev ? now - prev : 0); prev = now; requestAnimationFrame(frame);
   }
 
-  // ---------------------------------------------------------------- hash: t, sat, frame, tab, step (strategy tab), w (paper | low | all | from..to)
+  // ---------------------------------------------------------------- hash: t, sat, frame, tab, step (strategy tab), w (paper | low | all | from..to), data=off (data panel hidden)
   const iso = t => new Date(Math.round(t / 1000) * 1000).toISOString().replace(/:00\.000Z$|\.000Z$/, 'Z');
-  function writeHash() { hashTimer = 0; const w = sel.windowKey || sel.window.map(iso).join('..'); try { history.replaceState(null, '', `#t=${iso(Math.ceil(sel.t / 1000) * 1000)}&sat=${sel.sat}&frame=${sel.frame}&tab=${sel.tab}${sel.tab === 'strategy' ? `&step=${stratStep + 1}` : ''}&w=${w}`); } catch { /* some viewers refuse */ } }
+  function writeHash() { hashTimer = 0; const w = sel.windowKey || sel.window.map(iso).join('..'); try { history.replaceState(null, '', `#t=${iso(Math.ceil(sel.t / 1000) * 1000)}&sat=${sel.sat}&frame=${sel.frame}&tab=${sel.tab}${sel.tab === 'strategy' ? `&step=${stratStep + 1}` : ''}&w=${w}${sel.card ? '' : '&data=off'}`); } catch { /* some viewers refuse */ } }
   function readHash() {
-    const q = new URLSearchParams(location.hash.slice(1)), s = q.get('sat'), w = q.get('w') || 'paper', t = parseUTC(q.get('t') || ''); if (s === 'B') { sel.sat = 'B'; cSat.set('B'); } else { sel.sat = 'A'; cSat.set('A'); } root.dataset.sat = sel.sat; setFrame(q.get('frame') || 'se');
+    const q = new URLSearchParams(location.hash.slice(1)), s = q.get('sat'), w = q.get('w') || 'paper', t = parseUTC(q.get('t') || ''); if (s === 'B') { sel.sat = 'B'; cSat.set('B'); } else { sel.sat = 'A'; cSat.set('A'); } root.dataset.sat = sel.sat; setFrame(q.get('frame') || 'se'); setCard(q.get('data') !== 'off');
     clock.seek(Number.isFinite(t) ? t : homeOf(['paper', 'low', 'all'].includes(w) ? w : 'paper', sel.sat)); if (['paper', 'low', 'all'].includes(w)) setWindow(windowOf(w, sel.sat), w); else { const [a, b] = w.split('..').map(parseUTC); if (b > a) setWindow([a, b]); else setWindow(windowOf('paper', sel.sat), 'paper'); }
     if (Number.isFinite(t) && !q.get('w')) reveal(); setTab(TABS.some(x => x[0] === q.get('tab')) ? q.get('tab') : 'history'); if (+q.get('step')) mods.find(m => m.tab === 'strategy').x?.go(+q.get('step') - 1); touch();
   }
   addEventListener('hashchange', readHash); readHash(); ready = true;
-  window.__droab = { D, bus, clock, sel, mods: Object.fromEntries(mods.map(m => [m.name, m])), seek, setSat, setFrame, setTab, setWindow, pickWindow, frames: 0 };
+  window.__droab = { D, bus, clock, sel, mods: Object.fromEntries(mods.map(m => [m.name, m])), seek, setSat, setFrame, setTab, setWindow, pickWindow, setCard, frames: 0 };
   requestAnimationFrame(now => { frame(now); document.documentElement.dataset.ready = '1'; setTimeout(warmFonts, 60); });
 }
 start();
